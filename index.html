@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>かんたん入金計算</title>
+  <style>
+    :root {
+      --background: #eef2f7;
+      --card: #ffffff;
+      --text: #152033;
+      --muted: #687386;
+      --line: #d7deea;
+      --blue: #1e63b6;
+      --blue-dark: #153b70;
+      --blue-soft: #eaf3ff;
+      --green: #1c8a63;
+      --orange: #c46c13;
+      --red: #c73b3b;
+      --red-dark: #9f2d2d;
+      --shadow: 0 8px 22px rgba(22, 42, 74, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.25;
+    }
+
+    .app {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    header {
+      padding: 4px 4px 2px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--blue-dark);
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #depositArea {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .deposit-card {
+      width: 100%;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deposit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-left: 8px solid var(--blue);
+      background: #f8fbff;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--blue-dark);
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    .memo-input {
+      width: calc(100% - 16px);
+      margin: 8px 8px 6px;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    .memo-input:focus,
+    .count-input:focus {
+      border-color: var(--blue);
+      outline: 3px solid rgba(30, 99, 182, 0.14);
+    }
+
+    .money-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 0 8px 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .money-row {
+      display: grid;
+      grid-template-columns: 1fr 62px;
+      gap: 5px;
+      align-items: center;
+      min-height: 63px;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+    }
+
+    .denomination {
+      min-width: 0;
+    }
+
+    .money-name {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .row-total {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .count-area {
+      min-width: 0;
+    }
+
+    .count-label {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .count-input {
+      width: 100%;
+      min-height: 38px;
+      padding: 4px;
+      border: 2px solid #9fb0c8;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .subtotal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 8px 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue-dark);
+      font-weight: 800;
+    }
+
+    .subtotal-label {
+      font-size: 15px;
+    }
+
+    .subtotal-value {
+      font-size: 21px;
+      text-align: right;
+    }
+
+    .grand-total {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--blue-dark);
+      color: #fff;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .grand-total-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .grand-total-value {
+      display: block;
+      margin-top: 1px;
+      font-size: 28px;
+      font-weight: 900;
+      word-break: keep-all;
+    }
+
+    .reset-button {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--red);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .reset-button:active {
+      background: var(--red-dark);
+      transform: translateY(1px);
+    }
+
+    @media (max-height: 700px) {
+      .app {
+        gap: 5px;
+        padding: 6px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .lead {
+        display: none;
+      }
+
+      .memo-input {
+        min-height: 34px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        font-size: 15px;
+      }
+
+      .money-list {
+        gap: 5px;
+      }
+
+      .money-row {
+        min-height: 56px;
+        padding: 5px;
+      }
+
+      .money-name {
+        font-size: 15px;
+      }
+
+      .row-total {
+        font-size: 10px;
+      }
+
+      .count-input {
+        min-height: 33px;
+        font-size: 18px;
+      }
+
+      .subtotal {
+        padding: 7px 9px;
+      }
+
+      .grand-total {
+        padding: 8px;
+      }
+
+      .grand-total-value {
+        font-size: 24px;
+      }
+
+      .reset-button {
+        min-height: 39px;
+      }
+    }
+
+    @media (min-width: 700px) {
+      .app {
+        max-height: 900px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>かんたん入金計算</h1>
+      <p class="lead">枚数を入れるだけで合計が出ます</p>
+    </header>
+
+    <section id="depositArea"></section>
+
+    <section class="grand-total" aria-live="polite">
+      <span class="grand-total-label">総合計</span>
+      <span id="grandTotal" class="grand-total-value">0円</span>
+    </section>
+
+    <button id="resetButton" class="reset-button" type="button">すべてリセット</button>
+  </main>
+
+  <script>
+    const storageKey = "simpleMoneyCounterData";
+    const depositCount = 1;
+    const denominations = [10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1];
+
+    const depositArea = document.getElementById("depositArea");
+    const grandTotal = document.getElementById("grandTotal");
+    const resetButton = document.getElementById("resetButton");
+
+    function formatYen(amount) {
+      return amount.toLocaleString("ja-JP") + "円";
+    }
+
+    function cleanCount(value) {
+      const onlyNumbers = String(value).replace(/[^0-9]/g, "");
+      return onlyNumbers === "" ? "" : String(Number(onlyNumbers));
+    }
+
+    function createInitialData() {
+      const deposits = [];
+
+      for (let depositIndex = 0; depositIndex < depositCount; depositIndex++) {
+        deposits.push({
+          memo: "",
+          counts: denominations.map(() => "")
+        });
+      }
+
+      return { deposits };
+    }
+
+    function loadData() {
+      const savedText = localStorage.getItem(storageKey);
+
+      if (!savedText) {
+        return createInitialData();
+      }
+
+      try {
+        const savedData = JSON.parse(savedText);
+        const defaultData = createInitialData();
+
+        // 保存データが古い形でも、足りない部分は初期値で補います。
+        defaultData.deposits.forEach((deposit, depositIndex) => {
+          const savedDeposit = savedData.deposits && savedData.deposits[depositIndex];
+
+          if (!savedDeposit) {
+            return;
+          }
+
+          deposit.memo = savedDeposit.memo || "";
+          deposit.counts = deposit.counts.map((count, countIndex) => {
+            return cleanCount(savedDeposit.counts && savedDeposit.counts[countIndex]);
+          });
+        });
+
+        return defaultData;
+      } catch (error) {
+        return createInitialData();
+      }
+    }
+
+    let appData = loadData();
+
+    function saveData() {
+      localStorage.setItem(storageKey, JSON.stringify(appData));
+    }
+
+    function buildScreen() {
+      depositArea.innerHTML = "";
+
+      appData.deposits.forEach((deposit, depositIndex) => {
+        const depositNumber = depositIndex + 1;
+        const depositLabel = ["①", "②", "③"][depositIndex];
+        const section = document.createElement("section");
+        section.className = "deposit-card";
+
+        section.innerHTML = `
+          <div class="deposit-head">
+            <h2>入金${depositLabel}</h2>
+          </div>
+          <input
+            class="memo-input"
+            type="text"
+            placeholder="学校名・メモ"
+            aria-label="入金${depositLabel}の学校名・メモ"
+            data-deposit="${depositIndex}"
+            data-kind="memo"
+          >
+          <div class="money-list"></div>
+          <div class="subtotal" aria-live="polite">
+            <span class="subtotal-label">小計</span>
+            <span class="subtotal-value" data-subtotal="${depositIndex}">0円</span>
+          </div>
+        `;
+
+        const memoInput = section.querySelector(".memo-input");
+        const moneyList = section.querySelector(".money-list");
+        memoInput.value = deposit.memo;
+
+        denominations.forEach((denomination, denominationIndex) => {
+          const row = document.createElement("div");
+          row.className = "money-row";
+
+          row.innerHTML = `
+            <div class="denomination">
+              <span class="money-name">${formatYen(denomination)}</span>
+              <span class="row-total" data-row-total="${depositIndex}-${denominationIndex}">金額 0円</span>
+            </div>
+            <label class="count-area">
+              <span class="count-label">枚数</span>
+              <input
+                class="count-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="off"
+                aria-label="入金${depositLabel} ${formatYen(denomination)}の枚数"
+                data-deposit="${depositIndex}"
+                data-denomination="${denominationIndex}"
+              >
+            </label>
+          `;
+
+          const countInput = row.querySelector(".count-input");
+          countInput.value = deposit.counts[denominationIndex];
+          moneyList.appendChild(row);
+        });
+
+        depositArea.appendChild(section);
+      });
+
+      updateTotals();
+    }
+
+    function updateTotals() {
+      let allTotal = 0;
+
+      appData.deposits.forEach((deposit, depositIndex) => {
+        let subtotal = 0;
+
+        denominations.forEach((denomination, denominationIndex) => {
+          const count = Number(deposit.counts[denominationIndex] || 0);
+          const rowTotal = denomination * count;
+          const rowTotalElement = document.querySelector(
+            `[data-row-total="${depositIndex}-${denominationIndex}"]`
+          );
+
+          subtotal += rowTotal;
+
+          if (rowTotalElement) {
+            rowTotalElement.textContent = "金額 " + formatYen(rowTotal);
+          }
+        });
+
+        allTotal += subtotal;
+
+        const subtotalElement = document.querySelector(`[data-subtotal="${depositIndex}"]`);
+        if (subtotalElement) {
+          subtotalElement.textContent = formatYen(subtotal);
+        }
+      });
+
+      grandTotal.textContent = formatYen(allTotal);
+    }
+
+    depositArea.addEventListener("input", (event) => {
+      const target = event.target;
+      const depositIndex = Number(target.dataset.deposit);
+
+      if (target.dataset.kind === "memo") {
+        appData.deposits[depositIndex].memo = target.value;
+      }
+
+      if (target.classList.contains("count-input")) {
+        const denominationIndex = Number(target.dataset.denomination);
+        const cleanedValue = cleanCount(target.value);
+
+        target.value = cleanedValue;
+        appData.deposits[depositIndex].counts[denominationIndex] = cleanedValue;
+      }
+
+      updateTotals();
+      saveData();
+    });
+
+    resetButton.addEventListener("click", () => {
+      const shouldReset = confirm("すべての入力を消しますか？");
+
+      if (!shouldReset) {
+        return;
+      }
+
+      localStorage.removeItem(storageKey);
+      appData = createInitialData();
+      buildScreen();
+    });
+
+    buildScreen();
+  </script>
+</body>
+</html>
